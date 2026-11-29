@@ -4,6 +4,11 @@ function increment(n) {
   return n + 1;
 }
 
+// 下限 0: 0 より下にはならない（decrement(0) は 0）
 function decrement(n) {
-  return n - 1;
+  return Math.max(0, n - 1);
+}
+
+function reset() {
+  return 0;
 }
