@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Counter</title>
+</head>
+<body>
+  <h1>Counter</h1>
+  <p id="count">0</p>
+  <button type="button" id="inc">+1</button>
+  <button type="button" id="dec">-1</button>
+  <script src="counter.js"></script>
+  <script>
+    // 画面の更新（数の処理は counter.js の純粋な関数に任せる）
+    let count = 0;
+    const countEl = document.getElementById("count");
+
+    function render() {
+      countEl.textContent = String(count);
+    }
+
+    document.getElementById("inc").addEventListener("click", function () {
+      count = increment(count);
+      render();
+    });
+
+    document.getElementById("dec").addEventListener("click", function () {
+      count = decrement(count);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
