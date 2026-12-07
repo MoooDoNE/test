@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "check": "node scripts/check.mjs",
+    "check:full": "node scripts/check-full.mjs",
     "echo": "echo \"hello world\""
   }
 }
