@@ -24,6 +24,8 @@ if (typeof document !== "undefined") {
     var choicesList = document.getElementById("choices");
     var feedback = document.getElementById("feedback");
     var nextButton = document.getElementById("next");
+    var result = document.getElementById("result");
+    var retryButton = document.getElementById("retry");
 
     function render() {
       var q = questions[current];
@@ -59,16 +61,34 @@ if (typeof document !== "undefined") {
     function next() {
       current += 1;
       if (current >= questions.length) {
-        // 最後の問の後の表示は別の PR で作る。ここでは何も描画せず終える。
-        choicesList.textContent = "";
-        feedback.textContent = "";
-        nextButton.hidden = true;
+        showResult();
         return;
       }
       render();
     }
 
+    // 3 問に答え終えた後の結果。正解数は score の返り値を使う。
+    function showResult() {
+      questionText.textContent = "";
+      choicesList.textContent = "";
+      feedback.textContent = "";
+      nextButton.hidden = true;
+      result.textContent = questions.length + " 問中 " + score(answers, questions) + " 問正解";
+      result.hidden = false;
+      retryButton.hidden = false;
+    }
+
+    // 選んだ答えの記録を空にして 1 問目に戻る。
+    function retry() {
+      answers = [];
+      current = 0;
+      result.hidden = true;
+      retryButton.hidden = true;
+      render();
+    }
+
     nextButton.addEventListener("click", next);
+    retryButton.addEventListener("click", retry);
     render();
   })();
 }
