@@ -2,11 +2,22 @@ const notesKey = "notes";
 
 function loadNotes() {
   const stored = localStorage.getItem(notesKey);
-  return stored === null ? [] : JSON.parse(stored);
+  if (stored === null) return [];
+  let notes;
+  try {
+    notes = JSON.parse(stored);
+  } catch (error) {
+    return [];
+  }
+  return Array.isArray(notes) ? notes : [];
+}
+
+function isEmptyNote(text) {
+  return !text.trim();
 }
 
 function saveNote(text) {
-  if (!text.trim()) return false;
+  if (isEmptyNote(text)) return false;
   const notes = loadNotes();
   notes.unshift({ text, createdAt: new Date().toISOString() });
   localStorage.setItem(notesKey, JSON.stringify(notes));
@@ -45,18 +56,26 @@ function refreshNotes() {
   }
 }
 
-document.getElementById("note-form").addEventListener("submit", function (event) {
-  event.preventDefault();
-  const input = document.getElementById("note-text");
-  const message = document.getElementById("message");
-  try {
-    if (!saveNote(input.value)) return;
-    input.value = "";
-    message.textContent = "";
-    refreshNotes();
-  } catch (error) {
-    message.textContent = "保存できませんでした";
-  }
-});
+function initializeNotes() {
+  document.getElementById("note-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    const input = document.getElementById("note-text");
+    const message = document.getElementById("message");
+    try {
+      if (!saveNote(input.value)) return;
+      input.value = "";
+      message.textContent = "";
+      refreshNotes();
+    } catch (error) {
+      message.textContent = "保存できませんでした";
+    }
+  });
 
-refreshNotes();
+  refreshNotes();
+}
+
+if (typeof document !== "undefined") initializeNotes();
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { formatDate, isEmptyNote, loadNotes, saveNote };
+}
