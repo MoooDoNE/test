@@ -24,9 +24,10 @@ function saveNote(text) {
   return true;
 }
 
-function deleteNote(index) {
+function deleteNote(target) {
   const notes = loadNotes();
-  if (!Number.isInteger(index) || index < 0 || index >= notes.length) return false;
+  const index = notes.findIndex((note) => note && note.createdAt === target.createdAt && note.text === target.text);
+  if (index === -1) return false;
   notes.splice(index, 1);
   localStorage.setItem(notesKey, JSON.stringify(notes));
   return true;
@@ -46,7 +47,7 @@ function renderNotes(notes) {
     item.textContent = "メモはまだありません";
     list.append(item);
   }
-  notes.forEach((note, index) => {
+  notes.forEach((note) => {
     const item = document.createElement("li");
     const time = document.createElement("time");
     time.dateTime = note.createdAt;
@@ -60,9 +61,10 @@ function renderNotes(notes) {
     button.addEventListener("click", () => {
       if (!confirm("このメモを削除しますか")) return;
       try {
-        deleteNote(index);
-        document.getElementById("message").textContent = "";
-        refreshNotes();
+        const deleted = deleteNote(note);
+        if (refreshNotes()) {
+          document.getElementById("message").textContent = deleted ? "" : "メモが見つかりませんでした";
+        }
       } catch (error) {
         document.getElementById("message").textContent = "保存できませんでした";
       }
