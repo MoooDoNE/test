@@ -1,6 +1,6 @@
 const NOTES_KEY = "notes";
 const saveErrorMessage = "保存できませんでした";
-const deleteErrorMessage = "削除できませんでした";
+const deleteErrorMessage = "削除できませんでした。";
 
 // 配列は新しいメモが先頭。日時は ISO 形式で保存する。
 function loadNotes(storage = localStorage) {

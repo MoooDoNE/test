@@ -6,6 +6,7 @@ Just For Testing
 
 - メモは `notes.html` をブラウザーで直接開くか、`index.html` の「メモ」リンクから開きます。
 - 保存したメモは、そのブラウザーの localStorage に残ります。
+- 200 字ちょうどのメモは保存でき、201 字では保存ボタンを押せません。
 
 ## 確認（npm run check / npm run check:full）
 

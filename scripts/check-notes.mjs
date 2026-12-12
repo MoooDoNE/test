@@ -67,7 +67,7 @@ assert.equal(loadNotes()[0].text, "画面から");
 confirmed = true;
 storage.fail = true;
 elements["notes-list"].children[0].children[2].click();
-assert.equal(elements.message.textContent, "削除できませんでした");
+assert.equal(elements.message.textContent, "削除できませんでした。");
 assert.equal(loadNotes()[0].text, "画面から");
 storage.fail = false;
 assert.equal(saveNote("別タブから追加", storage), true);
