@@ -7,11 +7,17 @@ function loadNotes(storage = localStorage) {
 }
 
 function saveNote(text, storage = localStorage, now = new Date()) {
-  if (!text.trim()) return false;
+  if (!text.trim() || text.length > 200) return false;
   const notes = loadNotes(storage);
   notes.unshift({ text, savedAt: now.toISOString() });
   storage.setItem(NOTES_KEY, JSON.stringify(notes));
   return true;
+}
+
+function deleteNote(index, storage = localStorage) {
+  const notes = loadNotes(storage);
+  notes.splice(index, 1);
+  storage.setItem(NOTES_KEY, JSON.stringify(notes));
 }
 
 function formatDate(value) {
@@ -22,7 +28,12 @@ function formatDate(value) {
 
 function renderNotes(notes, list) {
   list.replaceChildren();
-  for (const note of notes) {
+  if (notes.length === 0) {
+    const empty = document.createElement("li");
+    empty.textContent = "メモはまだありません";
+    list.append(empty);
+  }
+  for (const [index, note] of notes.entries()) {
     const item = document.createElement("li");
     const time = document.createElement("time");
     time.dateTime = note.savedAt;
@@ -30,7 +41,20 @@ function renderNotes(notes, list) {
     const text = document.createElement("p");
     text.style.whiteSpace = "pre-wrap";
     text.textContent = note.text;
-    item.append(time, text);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "削除";
+    button.addEventListener("click", function () {
+      if (!confirm("このメモを削除しますか")) return;
+      try {
+        deleteNote(index);
+        message.textContent = "";
+        renderNotes(loadNotes(), list);
+      } catch (error) {
+        message.textContent = "削除できませんでした";
+      }
+    });
+    item.append(time, text, button);
     list.append(item);
   }
 }
@@ -39,14 +63,24 @@ const form = document.getElementById("note-form");
 const input = document.getElementById("note-text");
 const message = document.getElementById("message");
 const list = document.getElementById("notes-list");
+const count = document.getElementById("note-count");
+const saveButton = document.getElementById("save-button");
+
+function updateCount() {
+  count.textContent = `${input.value.length} / 200`;
+  saveButton.disabled = input.value.length > 200;
+}
 
 renderNotes(loadNotes(), list);
+updateCount();
+input.addEventListener("input", updateCount);
 form.addEventListener("submit", function (event) {
   event.preventDefault();
   message.textContent = "";
   try {
     if (!saveNote(input.value)) return;
     input.value = "";
+    updateCount();
     renderNotes(loadNotes(), list);
   } catch (error) {
     message.textContent = "保存できませんでした";
