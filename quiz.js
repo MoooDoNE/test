@@ -1,3 +1,14 @@
+function score(answers, questions) {
+  return questions.reduce(function (total, question, index) {
+    return total + (answers[index] === question.answer ? 1 : 0);
+  }, 0);
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { score };
+}
+
+if (typeof document !== "undefined") {
 let currentQuestion = 0;
 let answers = [];
 const progressEl = document.getElementById("progress");
@@ -27,8 +38,14 @@ function render() {
     button.textContent = choice;
     button.addEventListener("click", function () {
       answers.push(index);
-      currentQuestion++;
-      render();
+      resultEl.textContent = index === question.answer ? "正解" : "不正解";
+      choicesEl.querySelectorAll("button").forEach(function (choiceButton) {
+        choiceButton.disabled = true;
+      });
+      setTimeout(function () {
+        currentQuestion++;
+        render();
+      }, 1000);
     });
     choicesEl.appendChild(button);
   });
@@ -41,3 +58,4 @@ restartEl.addEventListener("click", function () {
 });
 
 render();
+}
