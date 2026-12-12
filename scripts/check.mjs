@@ -14,7 +14,7 @@ function parseTags(html) {
       const name = a[1].toLowerCase();
       if (!attrs.has(name)) attrs.set(name, a[2] ?? a[3] ?? a[4] ?? '');
     }
-    tags.push({ name: m[1].toLowerCase(), attrs });
+    tags.push({ name: m[1].toLowerCase(), attrs, end: m.index + m[0].length });
   }
   return tags;
 }
@@ -38,8 +38,10 @@ export function checkAll(dir) {
       problems.push({ file, reason: '<html lang="…"> がありません' });
     }
 
-    const title = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
-    if (!title || title[1].trim() === '') {
+    // 属性値の中の "<title>" は開始タグとして走査されないので、実際の <title> 要素だけを見る
+    const titleTag = tags.find((t) => t.name === 'title');
+    const titleClose = titleTag ? html.toLowerCase().indexOf('</title>', titleTag.end) : -1;
+    if (titleClose < 0 || html.slice(titleTag.end, titleClose).trim() === '') {
       problems.push({ file, reason: '<title> が空、または ありません' });
     }
 
