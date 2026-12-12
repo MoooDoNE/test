@@ -12,9 +12,10 @@ export function checkAll(dir) {
   const problems = [];
 
   for (const file of files) {
-    const html = readFileSync(join(root, file), 'utf8');
+    // コメントは検査対象から外す（コメント内のタグを実物と誤認しない）
+    const html = readFileSync(join(root, file), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
 
-    if (!/<html\b[^>]*\blang\s*=\s*["'][^"']+["']/i.test(html)) {
+    if (!/<html(?:\s[^>]*)?\slang\s*=\s*["'][^"']*\S[^"']*["']/i.test(html)) {
       problems.push({ file, reason: '<html lang="…"> がありません' });
     }
 
@@ -23,7 +24,7 @@ export function checkAll(dir) {
       problems.push({ file, reason: '<title> が空、または ありません' });
     }
 
-    for (const m of html.matchAll(/\bhref\s*=\s*["']([^"']*)["']/gi)) {
+    for (const m of html.matchAll(/<a(?:\s[^>]*)?\shref\s*=\s*["']([^"']*)["']/gi)) {
       const target = m[1].split(/[#?]/)[0];
       // 外部 URL（http: mailto: // など）と、.html 以外は対象外
       if (!target || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(target)) continue;
