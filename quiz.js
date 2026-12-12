@@ -16,6 +16,8 @@ if (typeof module !== "undefined" && module.exports) {
 
 if (typeof document !== "undefined") {
   (function () {
+    var correctLabel = "正解"; // 正解のときに出す文字
+    var incorrectLabel = "不正解"; // 不正解のときに出す文字
     var current = 0; // 現在の問の添字
     var answers = []; // 各問で選んだ選択肢の添字
 
@@ -51,7 +53,7 @@ if (typeof document !== "undefined") {
     function select(index) {
       answers[current] = index;
       var correct = index === questions[current].answer;
-      feedback.textContent = correct ? "正解" : "不正解";
+      feedback.textContent = correct ? correctLabel : incorrectLabel;
       Array.prototype.forEach.call(choicesList.querySelectorAll("button"), function (b) {
         b.disabled = true;
       });
