@@ -9,6 +9,7 @@ if (typeof module !== "undefined" && module.exports) {
 }
 
 if (typeof document !== "undefined") {
+const feedbackDelayMs = 1000;
 let currentQuestion = 0;
 let answers = [];
 const progressEl = document.getElementById("progress");
@@ -45,7 +46,7 @@ function render() {
       setTimeout(function () {
         currentQuestion++;
         render();
-      }, 1000);
+      }, feedbackDelayMs);
     });
     choicesEl.appendChild(button);
   });
