@@ -9,7 +9,7 @@ Just For Testing
 
 時計のページは `clock.html` を直接開くか、`index.html` の「時計」リンクから開きます。404 の案内ページは `404.html` をブラウザーで直接開きます（別の PR で追加されます）。
 
-クイズのページは `quiz.html` を直接開くか、`index.html` の「クイズ」リンクから開きます。問題は `quiz-data.js` にあり、1 問ずつ出て、選択肢を選ぶと次の問へ進みます。
+- クイズのページは `quiz.html` を直接開くか、`index.html` の「クイズ」リンクから開きます。問題は `quiz-data.js` にあり、1 問ずつ出て、選択肢を選ぶと「正解」か「不正解」が出て、「次へ」で次の問へ進みます。
 
 ## 確認（npm run check / npm run check:full）
 
