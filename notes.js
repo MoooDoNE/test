@@ -1,4 +1,5 @@
 const NOTES_KEY = "notes";
+const saveErrorMessage = "保存できませんでした";
 
 // 配列は新しいメモが先頭。日時は ISO 形式で保存する。
 function loadNotes(storage = localStorage) {
@@ -35,20 +36,22 @@ function renderNotes(notes, list) {
   }
 }
 
-const form = document.getElementById("note-form");
-const input = document.getElementById("note-text");
-const message = document.getElementById("message");
-const list = document.getElementById("notes-list");
+if (typeof document !== "undefined") {
+  const form = document.getElementById("note-form");
+  const input = document.getElementById("note-text");
+  const message = document.getElementById("message");
+  const list = document.getElementById("notes-list");
 
-renderNotes(loadNotes(), list);
-form.addEventListener("submit", function (event) {
-  event.preventDefault();
-  message.textContent = "";
-  try {
-    if (!saveNote(input.value)) return;
-    input.value = "";
-    renderNotes(loadNotes(), list);
-  } catch (error) {
-    message.textContent = "保存できませんでした";
-  }
-});
+  renderNotes(loadNotes(), list);
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    message.textContent = "";
+    try {
+      if (!saveNote(input.value)) return;
+      input.value = "";
+      renderNotes(loadNotes(), list);
+    } catch (error) {
+      message.textContent = saveErrorMessage;
+    }
+  });
+}

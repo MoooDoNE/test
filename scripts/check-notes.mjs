@@ -19,7 +19,11 @@ const context = {
   localStorage: storage,
   document: { getElementById: (id) => elements[id], createElement: () => new Element() },
 };
-runInNewContext(readFileSync(new URL("../notes.js", import.meta.url), "utf8"), context);
+const source = readFileSync(new URL("../notes.js", import.meta.url), "utf8");
+const withoutDom = {};
+runInNewContext(source, withoutDom);
+assert.equal(withoutDom.formatDate(new Date(2024, 0, 2, 3, 4).toISOString()), "2024-01-02 03:04");
+runInNewContext(source, context);
 const { loadNotes, saveNote, formatDate } = context;
 
 assert.equal(loadNotes().length, 0);
