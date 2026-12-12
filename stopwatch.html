@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>ストップウォッチ</title>
+  <style>
+    body.dark { background: #222; color: #eee; }
+    #time { font-size: 3em; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <h1>ストップウォッチ</h1>
+  <p id="time">00:00.00</p>
+  <p>
+    <button id="start">開始</button>
+    <button id="pause" hidden>一時停止</button>
+    <button id="resume" hidden>再開</button>
+    <button id="lap">ラップ</button>
+    <button id="reset">リセット</button>
+    <button id="theme">明るい／暗い</button>
+  </p>
+  <ol id="laps"></ol>
+  <script src="stopwatch.js"></script>
+</body>
+</html>
