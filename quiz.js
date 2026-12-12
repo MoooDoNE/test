@@ -22,7 +22,7 @@ function render() {
   if (currentQuestion === questions.length) {
     progressEl.textContent = "";
     questionEl.textContent = "";
-    resultEl.textContent = `${answers.length}問に回答しました。`;
+    resultEl.textContent = `${questions.length} 問中 ${score(answers, questions)} 問正解`;
     restartEl.hidden = false;
     return;
   }
