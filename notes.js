@@ -1,4 +1,6 @@
 const NOTES_KEY = "notes";
+const saveErrorMessage = "保存できませんでした";
+const deleteErrorMessage = "削除できませんでした";
 
 // 配列は新しいメモが先頭。日時は ISO 形式で保存する。
 function loadNotes(storage = localStorage) {
@@ -14,10 +16,13 @@ function saveNote(text, storage = localStorage, now = new Date()) {
   return true;
 }
 
-function deleteNote(index, storage = localStorage) {
+function deleteNote(note, storage = localStorage) {
   const notes = loadNotes(storage);
+  const index = notes.findIndex((entry) => entry.text === note.text && entry.savedAt === note.savedAt);
+  if (index === -1) return false;
   notes.splice(index, 1);
   storage.setItem(NOTES_KEY, JSON.stringify(notes));
+  return true;
 }
 
 function formatDate(value) {
@@ -26,14 +31,14 @@ function formatDate(value) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-function renderNotes(notes, list) {
+function renderNotes(notes, list, message) {
   list.replaceChildren();
   if (notes.length === 0) {
     const empty = document.createElement("li");
     empty.textContent = "メモはまだありません";
     list.append(empty);
   }
-  for (const [index, note] of notes.entries()) {
+  for (const note of notes) {
     const item = document.createElement("li");
     const time = document.createElement("time");
     time.dateTime = note.savedAt;
@@ -47,11 +52,11 @@ function renderNotes(notes, list) {
     button.addEventListener("click", function () {
       if (!confirm("このメモを削除しますか")) return;
       try {
-        deleteNote(index);
+        deleteNote(note);
         message.textContent = "";
-        renderNotes(loadNotes(), list);
+        renderNotes(loadNotes(), list, message);
       } catch (error) {
-        message.textContent = "削除できませんでした";
+        message.textContent = deleteErrorMessage;
       }
     });
     item.append(time, text, button);
@@ -59,30 +64,32 @@ function renderNotes(notes, list) {
   }
 }
 
-const form = document.getElementById("note-form");
-const input = document.getElementById("note-text");
-const message = document.getElementById("message");
-const list = document.getElementById("notes-list");
-const count = document.getElementById("note-count");
-const saveButton = document.getElementById("save-button");
+if (typeof document !== "undefined") {
+  const form = document.getElementById("note-form");
+  const input = document.getElementById("note-text");
+  const message = document.getElementById("message");
+  const list = document.getElementById("notes-list");
+  const count = document.getElementById("note-count");
+  const saveButton = document.getElementById("save-button");
 
-function updateCount() {
-  count.textContent = `${input.value.length} / 200`;
-  saveButton.disabled = input.value.length > 200;
-}
-
-renderNotes(loadNotes(), list);
-updateCount();
-input.addEventListener("input", updateCount);
-form.addEventListener("submit", function (event) {
-  event.preventDefault();
-  message.textContent = "";
-  try {
-    if (!saveNote(input.value)) return;
-    input.value = "";
-    updateCount();
-    renderNotes(loadNotes(), list);
-  } catch (error) {
-    message.textContent = "保存できませんでした";
+  function updateCount() {
+    count.textContent = `${input.value.length} / 200`;
+    saveButton.disabled = input.value.length > 200;
   }
-});
+
+  renderNotes(loadNotes(), list, message);
+  updateCount();
+  input.addEventListener("input", updateCount);
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    message.textContent = "";
+    try {
+      if (!saveNote(input.value)) return;
+      input.value = "";
+      updateCount();
+      renderNotes(loadNotes(), list, message);
+    } catch (error) {
+      message.textContent = saveErrorMessage;
+    }
+  });
+}

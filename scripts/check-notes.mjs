@@ -28,7 +28,12 @@ const context = {
 };
 let confirmation = "";
 let confirmed = false;
-runInNewContext(readFileSync(new URL("../notes.js", import.meta.url), "utf8"), context);
+const source = readFileSync(new URL("../notes.js", import.meta.url), "utf8");
+const withoutDom = {};
+runInNewContext(source, withoutDom);
+assert.equal(withoutDom.formatDate(new Date(2024, 0, 2, 3, 4).toISOString()), "2024-01-02 03:04");
+assert.equal(withoutDom.deleteNote({ text: "不存在", savedAt: "" }, storage), false);
+runInNewContext(source, context);
 const { loadNotes, saveNote, deleteNote, formatDate } = context;
 
 assert.equal(loadNotes().length, 0);
@@ -44,7 +49,7 @@ assert.equal(saveNote("次", storage, second), true);
 assert.deepEqual(Array.from(loadNotes(), (note) => note.text), ["次", "最初\n二行目"]);
 assert.equal(loadNotes()[1].savedAt, first.toISOString());
 assert.equal(formatDate(first.toISOString()), "2024-01-02 03:04");
-deleteNote(1, storage);
+deleteNote(loadNotes()[1], storage);
 assert.deepEqual(Array.from(loadNotes(), (note) => note.text), ["次"]);
 assert.equal(saveNote("最初\n二行目", storage, first), true);
 
@@ -65,8 +70,10 @@ elements["notes-list"].children[0].children[2].click();
 assert.equal(elements.message.textContent, "削除できませんでした");
 assert.equal(loadNotes()[0].text, "画面から");
 storage.fail = false;
+assert.equal(saveNote("別タブから追加", storage), true);
 elements["notes-list"].children[0].children[2].click();
-assert.equal(loadNotes().length, 2);
+assert.deepEqual(Array.from(loadNotes(), (note) => note.text), ["別タブから追加", "最初\n二行目", "次"]);
+deleteNote(loadNotes()[0], storage);
 assert.equal(elements.message.textContent, "");
 elements["note-text"].value = "あ".repeat(200);
 elements["note-text"].input();
