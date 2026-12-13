@@ -12,6 +12,10 @@ function canSave(text) {
   return typeof text === "string" && text.trim() !== "" && isWithinLimit(text);
 }
 
+// 識別子の末尾に付ける乱数の長さ。toString(36) の先頭の "0." の 2 文字は除く
+var idSuffixLength = 6;
+var randomPrefixLength = 2;
+
 function pad2(n) {
   return (n < 10 ? "0" : "") + n;
 }
@@ -51,7 +55,7 @@ function saveNote(storage, text, now) {
     }
     var date = now || new Date();
     list.push({
-      id: date.getTime() + "-" + Math.random().toString(36).slice(2, 8),
+      id: date.getTime() + "-" + Math.random().toString(36).slice(randomPrefixLength, randomPrefixLength + idSuffixLength),
       text: text,
       savedAt: formatDate(date)
     });
