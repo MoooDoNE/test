@@ -28,6 +28,17 @@ function formatDate(date) {
   );
 }
 
+// 識別子の無い旧メモに、保存順の位置から決めた識別子「legacy-<位置>」を付けて返す（元の配列は変えない）。
+// loadNotes と deleteNote が同じ規則で付けるので、旧メモも 1 件ずつ指定して消せる。
+function withIds(list) {
+  return list.map(function (note, index) {
+    if (note && typeof note === "object" && note.id === undefined) {
+      return { id: "legacy-" + index, text: note.text, savedAt: note.savedAt };
+    }
+    return note;
+  });
+}
+
 // 保存済みのメモを新しい順で返す。読み込みで例外が出ても、壊れていても [] を返す。
 // メモの形: { id, text, savedAt }（savedAt は表示用の文字列）
 function loadNotes(storage) {
@@ -37,7 +48,7 @@ function loadNotes(storage) {
     var list = JSON.parse(raw);
     if (!Array.isArray(list)) return [];
     // 保存は古い順に積むので、逆にして新しい順にする
-    return list.slice().reverse();
+    return withIds(list).reverse();
   } catch (e) {
     return [];
   }
@@ -74,7 +85,8 @@ function deleteNote(storage, id) {
     if (!raw) return true;
     var list = JSON.parse(raw);
     if (!Array.isArray(list)) return false;
-    var rest = list.filter(function (note) {
+    var withId = withIds(list);
+    var rest = withId.filter(function (note) {
       return !(note && note.id !== undefined && note.id === id);
     });
     if (rest.length !== list.length) {
