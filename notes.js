@@ -1,4 +1,4 @@
-// メモのページ。データは localStorage（ブラウザーの中）だけに置く。
+// メモのページ。データは localStorage（ブラウザーの中）だけに置く
 var NOTES_KEY = "notes";
 var MAX_LENGTH = 200;
 
@@ -28,8 +28,8 @@ function formatDate(date) {
   );
 }
 
-// 識別子の無い旧メモに、保存順の位置から決めた識別子「legacy-<位置>」を付けて返す（元の配列は変えない）。
-// loadNotes と deleteNote が同じ規則で付けるので、旧メモも 1 件ずつ指定して消せる。
+// 識別子の無い旧メモに、保存順の位置から決めた識別子「legacy-<位置>」を付けて返す（元の配列は変えない）
+// loadNotes と deleteNote が同じ規則で付けるので、旧メモも 1 件ずつ指定して消せる
 function withIds(list) {
   return list.map(function (note, index) {
     if (note && typeof note === "object" && note.id === undefined) {
@@ -39,7 +39,7 @@ function withIds(list) {
   });
 }
 
-// 保存済みのメモを新しい順で返す。読み込みで例外が出ても、壊れていても [] を返す。
+// 保存済みのメモを新しい順で返す。読み込みで例外が出ても、壊れていても [] を返す
 // メモの形: { id, text, savedAt }（savedAt は表示用の文字列）
 function loadNotes(storage) {
   try {
@@ -54,7 +54,7 @@ function loadNotes(storage) {
   }
 }
 
-// 空・空白だけの入力は保存しない。保存できたら true、保存しなかった・失敗したら false。
+// 空・空白だけの入力は保存しない。保存できたら true、保存しなかった・失敗したら false
 function saveNote(storage, text, now) {
   try {
     if (!canSave(text)) return false;
@@ -77,8 +77,8 @@ function saveNote(storage, text, now) {
   }
 }
 
-// 指定した id のメモだけを消す。成功なら true、失敗（例外・壊れたデータ）なら false。
-// 該当する id が無いときは何も消さず、ほかのメモは変えない（true）。
+// 指定した id のメモだけを消す。成功なら true、失敗（例外・壊れたデータ）なら false
+// 該当する id が無いときは何も消さず、ほかのメモは変えない（true）
 function deleteNote(storage, id) {
   try {
     var raw = storage.getItem(NOTES_KEY);
