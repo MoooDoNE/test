@@ -1,5 +1,16 @@
 // メモのページ。データは localStorage（ブラウザーの中）だけに置く。
 var NOTES_KEY = "notes";
+var MAX_LENGTH = 200;
+
+// 200 字ちょうどまで保存できる（201 字以上は不可）
+function isWithinLimit(text) {
+  return typeof text === "string" && text.length <= MAX_LENGTH;
+}
+
+// 保存してよい入力か（空・空白だけは不可、200 字超も不可）
+function canSave(text) {
+  return typeof text === "string" && text.trim() !== "" && isWithinLimit(text);
+}
 
 function pad2(n) {
   return (n < 10 ? "0" : "") + n;
@@ -31,7 +42,7 @@ function loadNotes(storage) {
 // 空・空白だけの入力は保存しない。保存できたら true、保存しなかった・失敗したら false。
 function saveNote(storage, text, now) {
   try {
-    if (typeof text !== "string" || text.trim() === "") return false;
+    if (!canSave(text)) return false;
     var raw = storage.getItem(NOTES_KEY);
     var list = [];
     if (raw) {
@@ -51,10 +62,36 @@ function saveNote(storage, text, now) {
   }
 }
 
+// 指定した id のメモだけを消す。成功なら true、失敗（例外・壊れたデータ）なら false。
+// 該当する id が無いときは何も消さず、ほかのメモは変えない（true）。
+function deleteNote(storage, id) {
+  try {
+    var raw = storage.getItem(NOTES_KEY);
+    if (!raw) return true;
+    var list = JSON.parse(raw);
+    if (!Array.isArray(list)) return false;
+    var rest = list.filter(function (note) {
+      return !(note && note.id !== undefined && note.id === id);
+    });
+    if (rest.length !== list.length) {
+      storage.setItem(NOTES_KEY, JSON.stringify(rest));
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 // ---- 画面を描く処理（ブラウザーでだけ動く） ----
-function render(storage, listEl) {
+function render(storage, listEl, message) {
   var notes = loadNotes(storage);
   listEl.textContent = "";
+  if (notes.length === 0) {
+    var empty = document.createElement("li");
+    empty.textContent = "メモはまだありません";
+    listEl.appendChild(empty);
+    return;
+  }
   notes.forEach(function (note) {
     var li = document.createElement("li");
     var time = document.createElement("time");
@@ -62,8 +99,21 @@ function render(storage, listEl) {
     var body = document.createElement("div");
     body.textContent = note.text;
     body.style.whiteSpace = "pre-wrap";
+    var del = document.createElement("button");
+    del.type = "button";
+    del.textContent = "削除";
+    del.addEventListener("click", function () {
+      if (!window.confirm("このメモを削除しますか")) return;
+      if (deleteNote(storage, note.id)) {
+        if (message) message.textContent = "";
+        render(storage, listEl, message);
+      } else if (message) {
+        message.textContent = "削除できませんでした";
+      }
+    });
     li.appendChild(time);
     li.appendChild(body);
+    li.appendChild(del);
     listEl.appendChild(li);
   });
 }
@@ -78,6 +128,7 @@ function startPage() {
   var input = document.getElementById("note-input");
   var button = document.getElementById("save-button");
   var message = document.getElementById("message");
+  var counter = document.getElementById("char-count");
   var listEl = document.getElementById("note-list");
   // localStorage が使えないときも、読み書きが失敗として扱われるだけで落ちない
   var safeStorage = storage || {
@@ -85,7 +136,15 @@ function startPage() {
     setItem: function () { throw new Error("no storage"); }
   };
 
-  render(safeStorage, listEl);
+  // 文字数を「n / 200」で出し、200 字超なら保存ボタンを押せなくする
+  function updateCount() {
+    counter.textContent = input.value.length + " / " + MAX_LENGTH;
+    button.disabled = !isWithinLimit(input.value);
+  }
+  updateCount();
+  input.addEventListener("input", updateCount);
+
+  render(safeStorage, listEl, message);
   button.addEventListener("click", function () {
     if (input.value.trim() === "") {
       message.textContent = "";
@@ -94,7 +153,8 @@ function startPage() {
     if (saveNote(safeStorage, input.value)) {
       input.value = "";
       message.textContent = "";
-      render(safeStorage, listEl);
+      updateCount();
+      render(safeStorage, listEl, message);
     } else {
       message.textContent = "保存できませんでした";
     }
@@ -102,7 +162,14 @@ function startPage() {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { loadNotes: loadNotes, saveNote: saveNote, formatDate: formatDate };
+  module.exports = {
+    loadNotes: loadNotes,
+    saveNote: saveNote,
+    deleteNote: deleteNote,
+    canSave: canSave,
+    isWithinLimit: isWithinLimit,
+    formatDate: formatDate
+  };
 }
 if (typeof document !== "undefined") {
   startPage();
