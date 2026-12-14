@@ -2,6 +2,7 @@
 Just For Testing
 
 HTML の簡易確認は `npm run check` で実行します。
+問題がある場合の出力例: `about.html: title が空か存在しません`
 追加の body 確認は `npm run check:full` で実行します。8 回の確認の間に 90 秒待つため時間がかかります。
 
 - カウンターのページは `counter.html` をブラウザーで直接開くか、`index.html` の「Counter」リンクからたどって開きます。
