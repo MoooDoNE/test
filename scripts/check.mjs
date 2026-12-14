@@ -29,10 +29,11 @@ for (const file of files) {
     const href = match[1] ?? match[2] ?? match[3];
     if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#|\?)/i.test(href)) continue;
     const pathname = href.split(/[?#]/, 1)[0];
-    if (!/\.html$/i.test(pathname)) continue;
     let target;
     try {
-      target = path.resolve(root, decodeURIComponent(pathname).replace(/^\/+/, ''));
+      const decodedPath = decodeURIComponent(pathname);
+      if (!/\.html$/i.test(decodedPath)) continue;
+      target = path.resolve(root, decodedPath.replace(/^\/+/, ''));
     } catch {
       report(file, `リンク先が不正です: ${href}`);
       continue;
