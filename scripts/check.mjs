@@ -15,6 +15,11 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
+// href="…" の中身（グループ 1）を拾う
+const HREF_PATTERN = /\bhref\s*=\s*["']([^"']+)["']/gi;
+// 外部のリンク（https:、mailto: などのスキーム付き、または // から始まるもの）を見分ける
+const EXTERNAL_LINK_PATTERN = /^[a-z][a-z0-9+.-]*:|^\/\//i;
+
 export function listHtmlFiles(dir = ROOT) {
   return readdirSync(dir, { withFileTypes: true })
     .filter((e) => e.isFile() && e.name.endsWith(".html"))
@@ -25,22 +30,23 @@ export function listHtmlFiles(dir = ROOT) {
 export function checkPage(file, dir = ROOT) {
   const html = readFileSync(join(dir, file), "utf8");
   const problems = [];
-  const add = (reason) => problems.push({ file, reason });
+  const addProblem = (reason) => problems.push({ file, reason });
 
   if (!/<html\b[^>]*\blang\s*=\s*["'][^"']+["']/i.test(html)) {
-    add("<html> に lang 属性がありません");
+    addProblem("<html> に lang 属性がありません");
   }
 
   const title = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
   if (!title || title[1].trim() === "") {
-    add("<title> が無いか空です");
+    addProblem("<title> が無いか空です");
   }
 
-  for (const m of html.matchAll(/\bhref\s*=\s*["']([^"']+)["']/gi)) {
+  for (const m of html.matchAll(HREF_PATTERN)) {
     const target = m[1].split(/[#?]/)[0];
-    if (!target.endsWith(".html") || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(target)) continue;
-    if (!existsSync(join(dir, target))) {
-      add(`リンク先 ${target} がありません`);
+    if (!target.endsWith(".html") || EXTERNAL_LINK_PATTERN.test(target)) continue;
+    // "/index.html" のように "/" から始まるリンクは、リポジトリの直下から数える
+    if (!existsSync(join(dir, target.replace(/^\/+/, "")))) {
+      addProblem(`リンク先 ${target} がありません`);
     }
   }
   return problems;
