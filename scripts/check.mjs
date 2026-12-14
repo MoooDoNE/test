@@ -2,9 +2,9 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const COMMENT_PATTERN = /<!--[\s\S]*?-->/g;
-const SCRIPT_PATTERN = /<script\b[^>]*>[\s\S]*?<\/script\s*>/gi;
-const STYLE_PATTERN = /<style\b[^>]*>[\s\S]*?<\/style\s*>/gi;
+export const COMMENT_PATTERN = /<!--[\s\S]*?-->/g;
+export const SCRIPT_PATTERN = /<script\b[^>]*>[\s\S]*?<\/script\s*>/gi;
+export const STYLE_PATTERN = /<style\b[^>]*>[\s\S]*?<\/style\s*>/gi;
 
 export async function checkPages(root) {
   root = path.resolve(root);
