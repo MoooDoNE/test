@@ -1,10 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { join, dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { checkPages } from './check.mjs';
+import { checkPages, rootDir } from './check.mjs';
 
-const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TOTAL = 8;
 const WAIT_MS = 90 * 1000;
 
