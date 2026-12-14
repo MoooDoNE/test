@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, existsSync, realpathSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+export const rootDir =resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 // href="xxx.html" を拾う（グループ 1 がファイル名。#・? の続きは無視し、: や / を含むものは対象外）
 const HTML_HREF_PATTERN = /\bhref\s*=\s*["']([^"'#?:/]+\.html)(?:[#?][^"']*)?["']/gi;
