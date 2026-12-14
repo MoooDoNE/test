@@ -4,6 +4,9 @@ import { fileURLToPath } from 'node:url';
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
+// href="xxx.html" を拾う（グループ 1 がファイル名。#・? の続きは無視し、: や / を含むものは対象外）
+const HTML_HREF_PATTERN = /\bhref\s*=\s*["']([^"'#?:/]+\.html)(?:[#?][^"']*)?["']/gi;
+
 /**
  * 対象ディレクトリ直下の *.html を確かめる。
  * 返り値: { problems: [{ file, reason }], pages: [ファイル名...] }
@@ -24,11 +27,11 @@ export function checkPages(dir = rootDir) {
     if (!title || title[1].trim() === '') {
       problems.push({ file, reason: '<title> が空、またはありません' });
     }
-    const seen = new Set();
-    for (const m of html.matchAll(/\bhref\s*=\s*["']([^"'#?:/]+\.html)(?:[#?][^"']*)?["']/gi)) {
+    const checkedTargets = new Set();
+    for (const m of html.matchAll(HTML_HREF_PATTERN)) {
       const target = m[1];
-      if (seen.has(target)) continue;
-      seen.add(target);
+      if (checkedTargets.has(target)) continue;
+      checkedTargets.add(target);
       if (!existsSync(join(dir, target))) {
         problems.push({ file, reason: `リンク先 ${target} がありません` });
       }
