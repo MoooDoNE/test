@@ -6,11 +6,9 @@
 //    確認と確認の間は 90 秒あける（最後の確認の後は待たない）。
 
 import { readFileSync } from "node:fs";
-import { join, dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { checkAll } from "./check.mjs";
+import { join } from "node:path";
+import { checkAll, ROOT } from "./check.mjs";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const TOTAL = 8;
 const WAIT_MS = 90000;
 
