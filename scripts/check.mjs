@@ -7,13 +7,15 @@
 //     1 ページの 3 点（lang・title・内部リンク先）を確かめ、問題の配列を返す。無ければ []。
 //   checkAll(dir = リポジトリ直下) -> { pages: string[], problems: { file, reason }[] }
 //     ページ一覧の取得と全ページの確認をまとめて行う。問題が無ければ problems は []。
+//   ROOT: string  リポジトリ直下の絶対パス（定数）
 // import しただけでは出力も process.exit もしない。直接実行されたときだけ結果を出して終了する。
 
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+// リポジトリ直下の絶対パス（他のスクリプトも同じ値を使えるよう export する）
+export const ROOT =resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 // href="…" の中身（グループ 1）を拾う
 const HREF_PATTERN = /\bhref\s*=\s*["']([^"']+)["']/gi;
