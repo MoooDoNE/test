@@ -15,7 +15,7 @@ export async function checkHtml(directory = resolve(dirname(fileURLToPath(import
     const html = (await readFile(resolve(directory, file), 'utf8'))
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
-    const root = html.match(/<html\b[^>]*>/i)?.[0] ?? '';
+    const root = html.match(/<html\b(?:"[^"]*"|'[^']*'|[^'">])*>/i)?.[0] ?? '';
     if (!/\slang\s*=\s*(?:"[^"\s]+"|'[^'\s]+'|[^\s>"']+)/i.test(root)) {
       problems.push(`${file}: html の lang 属性がありません、または空です`);
     }
