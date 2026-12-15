@@ -23,7 +23,8 @@ export function checkHtmlFile(name, root = ROOT) {
 export function checkHtmlSource(html, root = ROOT) {
   const problems = [];
 
-  if (!/<html\b[^>]*\blang\s*=\s*["']?[^"'\s>]+/i.test(html)) {
+  const langRe = /<html\b[^>]*\blang\s*=\s*["']?[^"'\s>]+/i;
+  if (!langRe.test(html)) {
     problems.push("<html lang> がありません");
   }
 
@@ -35,10 +36,10 @@ export function checkHtmlSource(html, root = ROOT) {
   // 同じリポジトリのページへのリンク（href="xxx.html"）の先のファイルがあるか
   const hrefRe = /\bhref\s*=\s*["']([^"'#?]+\.html)(?:[#?][^"']*)?["']/gi;
   for (const m of html.matchAll(hrefRe)) {
-    const target = m[1];
-    if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith("//")) continue;
-    if (!existsSync(join(root, target))) {
-      problems.push(`リンク先 ${target} がありません`);
+    const linkedFile = m[1];
+    if (/^[a-z][a-z0-9+.-]*:/i.test(linkedFile) || linkedFile.startsWith("//")) continue;
+    if (!existsSync(join(root, linkedFile))) {
+      problems.push(`リンク先 ${linkedFile} がありません`);
     }
   }
   return problems;
