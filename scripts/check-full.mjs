@@ -1,9 +1,9 @@
-import { readdir, readFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { readdir } from 'node:fs/promises';
+import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as wait } from 'node:timers/promises';
 
-await import('./check.mjs');
+const { readHtml } = await import('./check.mjs');
 if (process.exitCode) process.exit(1);
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -16,9 +16,7 @@ if (!files.length) {
 for (let i = 0; i < 8; i++) {
   if (i > 0) await wait(90_000);
   const file = files[i % files.length];
-  const html = (await readFile(join(root, file), 'utf8'))
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
+  const html = await readHtml(file);
   const body = html.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1];
   if (!body || !body.replace(/<[^>]*>/g, '').trim()) {
     console.error(`${file}: body 内に文字がありません`);

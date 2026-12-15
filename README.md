@@ -6,4 +6,4 @@ Just For Testing
 
 - 速い HTML 確認は `npm run check` で実行します。
 - 問題がある場合の出力例: `index.html: title が空または存在しません`
-- 詳細な HTML 確認は `npm run check:full` で実行します。8 回の確認の間に 90 秒ずつ待つため、約 10 分半かかります。
+- `npm run check:full` は 8 回の確認の間に 90 秒ずつ待つため、約 10 分半かかります。

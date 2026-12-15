@@ -11,10 +11,14 @@ function problem(file, reason) {
   errors++;
 }
 
-for (const file of files) {
-  const html = (await readFile(join(root, file), 'utf8'))
+export async function readHtml(file) {
+  return (await readFile(join(root, file), 'utf8'))
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
+}
+
+for (const file of files) {
+  const html = await readHtml(file);
   const tag = html.match(/<html\b[^>]*>/i)?.[0];
   const hasLang = tag && /\slang\s*=\s*(?:"[^"\s][^"]*"|"[^"]*[^"\s][^"]*"|'[^'\s][^']*'|'[^']*[^'\s][^']*'|[^\s>"']+)/i.test(tag);
   if (!hasLang) {
