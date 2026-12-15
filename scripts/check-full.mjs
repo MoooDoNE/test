@@ -7,6 +7,17 @@ import { listHtmlFiles, stripIgnoredHtml } from './check.mjs';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 
+function normalizeWhitespaceReferences(text) {
+  return text
+    .replace(/&#(?:x([\da-f]+)|(\d+));?/gi, (reference, hex, decimal) => {
+      const codePoint = Number.parseInt(hex ?? decimal, hex ? 16 : 10);
+      if (codePoint > 0x10ffff) return reference;
+      const character = String.fromCodePoint(codePoint);
+      return /\s/u.test(character) ? character : reference;
+    })
+    .replace(/&(?:emsp13|emsp14|emsp|ensp|hairsp|MediumSpace|NewLine|NonBreakingSpace|numsp|puncsp|Tab|ThickSpace|thinsp|ThinSpace|VeryThinSpace);|&nbsp;?/g, ' ');
+}
+
 try {
   const fast = spawnSync(process.execPath, [resolve(root, 'scripts/check.mjs')], { stdio: 'inherit' });
   if (fast.error || fast.status !== 0) throw fast.error ?? new Error('高速チェックに失敗しました');
@@ -19,7 +30,7 @@ try {
     const file = files[i % files.length];
     const html = await readFile(resolve(root, file), 'utf8');
     const body = stripIgnoredHtml(html).match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1];
-    const text = body?.replace(/<[^>]*>/g, '').trim();
+    const text = body && normalizeWhitespaceReferences(body.replace(/<[^>]*>/g, '')).trim();
     if (!text) throw new Error(`${file}: body に文字がありません`);
     console.log(`[${i + 1}/8] ${file}: OK`);
   }
