@@ -16,3 +16,10 @@ Just For Testing
 
 `npm run check` で、直下の `*.html` に `<html lang>`・空でない `<title>`・同じリポジトリ内へのリンク先のファイルがあるかを確かめます（Node.js のみ。追加のインストールは不要です）。問題があれば「ファイル名: 理由」を 1 行ずつ出して終了コード 1、無ければ「OK: n 件」を出して終了コード 0 になります。
 `npm run check:full` は基本確認のあと、ページを 1 件ずつ開いて `<body>` に文字があるかを 8 回確かめ、約 12 分かかります（確認の間を 90 秒あけるため。本番では外のサービスへの問い合わせ間隔の決まりに合わせる想定）。PR のたびに CI（`.github/workflows/check.yml`）で流すのは `npm run check` だけです。`check:full` は時間がかかるので、必要なときに手で流します。
+
+## ページの試験
+
+1. `npm run serve`（または `npm run serve -- --port 0`）で確かめ用のサーバーを立ち上げる。出た URL を控える
+2. 別の端末で `BASE_URL=<控えた URL> npm run test:page -- tests/<名前>.test.mjs` を流す
+
+試験は `tests/` に置き、`tests/helpers.mjs` の `fetchPage`・`loadScript` でサーバーから読む。

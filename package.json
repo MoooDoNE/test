@@ -5,6 +5,8 @@
   "scripts": {
     "check": "node scripts/check.mjs",
     "check:full": "node scripts/check-full.mjs",
-    "echo": "echo \"hello world\""
+    "echo": "echo \"hello world\"",
+    "serve": "node scripts/serve.mjs",
+    "test:page": "node --test"
   }
 }
