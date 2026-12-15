@@ -18,7 +18,7 @@ for (let i = 0; i < 8; i++) {
   const file = files[i % files.length];
   const html = await readHtml(file);
   const body = html.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1];
-  if (!body || !body.replace(/<[^>]*>/g, '').trim()) {
+  if (!body || !body.replace(/<(?:[^>"']|"[^"]*"|'[^']*')*>/g, '').trim()) {
     console.error(`${file}: body 内に文字がありません`);
     process.exit(1);
   }
