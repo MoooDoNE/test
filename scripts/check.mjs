@@ -26,13 +26,17 @@ for (const file of files) {
   if (!title || !title[1].trim()) {
     report(file, 'title がないか空です');
   }
-  for (const match of markup.matchAll(/\shref\s*=\s*(["'])([^"']+\.html)\1/gi)) {
-    const target = match[2];
-    if (/^(?:[a-z][a-z\d+.-]*:|\/\/|\/)/i.test(target)) continue;
-    const path = resolve(root, target);
-    if (!path.startsWith(`${root}/`)) continue;
-    const exists = await stat(path).then((entry) => entry.isFile(), () => false);
-    if (!exists) report(file, `リンク先が存在しません: ${target}`);
+  for (const tag of markup.matchAll(/<[a-z][a-z\d:-]*(?:\s+(?:"[^"]*"|'[^']*'|[^'">])*)?\s*\/?>/gi)) {
+    const attributes = tag[0].replace(/^<[a-z][a-z\d:-]*/i, '');
+    for (const attribute of attributes.matchAll(/([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) {
+      if (attribute[1].toLowerCase() !== 'href') continue;
+      const target = attribute[2] ?? attribute[3] ?? attribute[4] ?? '';
+      if (!/\.html$/i.test(target) || /^(?:[a-z][a-z\d+.-]*:|\/\/|\/)/i.test(target)) continue;
+      const path = resolve(root, target);
+      if (!path.startsWith(`${root}/`)) continue;
+      const exists = await stat(path).then((entry) => entry.isFile(), () => false);
+      if (!exists) report(file, `リンク先が存在しません: ${target}`);
+    }
   }
 }
 
