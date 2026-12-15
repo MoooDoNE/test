@@ -1,4 +1,4 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
@@ -7,13 +7,9 @@ import { checkHtml } from './check.mjs';
 const directory = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 try {
-  const { problems } = await checkHtml(directory);
+  const { files, problems } = await checkHtml(directory);
   if (problems.length) throw new Error(problems.join('\n'));
 
-  const files = (await readdir(directory, { withFileTypes: true }))
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.html'))
-    .map((entry) => entry.name)
-    .sort();
   if (!files.length) throw new Error('HTML ファイルがありません');
 
   for (let i = 0; i < 8; i++) {

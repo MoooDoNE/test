@@ -35,7 +35,7 @@ export async function checkHtml(directory = resolve(dirname(fileURLToPath(import
       }
     }
   }
-  return { count: files.length, problems };
+  return { count: files.length, files, problems };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
