@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { ROOT, listHtmlFiles, checkHtmlFile } from "./check.mjs";
+import { ROOT, checkAll } from "./check.mjs";
 
 const TOTAL = 8;
 const INTERVAL_MS = 90000;
@@ -22,21 +22,14 @@ function bodyHasText(name, root = ROOT) {
   return text.length > 0;
 }
 
-const files = listHtmlFiles();
+// PR 1 の 3 点の確認は、check.mjs の checkAll で直下の全ページに行う
+const { files, problems } = checkAll();
 if (files.length === 0) {
   console.log("直下に *.html がありません");
   process.exit(1);
 }
-
-// PR 1 の 3 点の確認は、ページ数にかかわらず直下の全ページに行う
-const failures = [];
-const brokenFiles = new Set();
-for (const file of files) {
-  for (const reason of checkHtmlFile(file)) {
-    failures.push({ file, reason });
-    brokenFiles.add(file);
-  }
-}
+const failures = [...problems];
+const brokenFiles = new Set(problems.map((p) => p.file));
 
 // 8 回の確認では、ファイルを読み直して <body> の文字を見る
 for (let k = 1; k <= TOTAL; k++) {
