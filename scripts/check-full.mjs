@@ -28,15 +28,23 @@ if (files.length === 0) {
   process.exit(1);
 }
 
+// PR 1 の 3 点の確認は、ページ数にかかわらず直下の全ページに行う
 const failures = [];
+const brokenFiles = new Set();
+for (const file of files) {
+  for (const reason of checkHtmlFile(file)) {
+    failures.push({ file, reason });
+    brokenFiles.add(file);
+  }
+}
+
+// 8 回の確認では、ファイルを読み直して <body> の文字を見る
 for (let k = 1; k <= TOTAL; k++) {
   const file = files[(k - 1) % files.length];
-  const reasons = checkHtmlFile(file);
-  if (!bodyHasText(file)) reasons.push("<body> の中に文字がありません");
-  if (reasons.length === 0) {
+  if (!bodyHasText(file)) {
+    failures.push({ file, reason: "<body> の中に文字がありません" });
+  } else if (!brokenFiles.has(file)) {
     console.log(`[${k}/${TOTAL}] ${file}: OK`);
-  } else {
-    for (const reason of reasons) failures.push({ file, reason });
   }
   if (k < TOTAL) await sleep(INTERVAL_MS);
 }
