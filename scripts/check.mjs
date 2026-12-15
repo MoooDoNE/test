@@ -11,7 +11,7 @@ export async function listHtmlFiles() {
 }
 
 export function stripIgnoredHtml(html) {
-  return html.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, '');
+  return html.replace(/<!--[\s\S]*?-->|<(script|style)\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1\s*>/gi, '');
 }
 
 async function main() {
@@ -26,7 +26,7 @@ async function main() {
   for (const file of files) {
     const html = await readFile(resolve(root, file), 'utf8');
     const checkedHtml = stripIgnoredHtml(html);
-    const htmlTag = html.match(/<html\b[^>]*>/i)?.[0];
+    const htmlTag = checkedHtml.match(/<html\b[^>]*>/i)?.[0];
     if (!htmlTag || !/\slang\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/i.test(htmlTag)) {
       report(file, 'html に lang 属性がありません');
     }
