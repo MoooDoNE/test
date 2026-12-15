@@ -16,17 +16,23 @@ for (const file of files) {
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
   const tag = html.match(/<html\b[^>]*>/i)?.[0];
-  if (!tag || !/\slang\s*=\s*(?:"[^"\s][^"]*"|"[^"]*[^"\s][^"]*"|'[^'\s][^']*'|'[^']*[^'\s][^']*'|[^\s>"']+)/i.test(tag)) {
+  const hasLang = tag && /\slang\s*=\s*(?:"[^"\s][^"]*"|"[^"]*[^"\s][^"]*"|'[^'\s][^']*'|'[^']*[^'\s][^']*'|[^\s>"']+)/i.test(tag);
+  if (!hasLang) {
     problem(file, 'html の lang 属性がありません');
   }
   const title = html.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i);
   if (!title || !title[1].trim()) {
     problem(file, 'title が空または存在しません');
   }
-  for (const match of html.matchAll(/\bhref\s*=\s*(["'])([^"'/?#]+\.html)\1/gi)) {
-    const target = match[2];
-    const exists = await stat(join(root, target)).then((entry) => entry.isFile(), () => false);
-    if (!exists) problem(file, `リンク先 ${target} が存在しません`);
+  for (const tagMatch of html.matchAll(/<[a-z][\w:-]*(?:[^>"']|"[^"]*"|'[^']*')*>/gi)) {
+    const attributes = tagMatch[0].replace(/^<[a-z][\w:-]*/i, '');
+    for (const attribute of attributes.matchAll(/([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) {
+      const value = attribute[2] ?? attribute[3];
+      if (attribute[1].toLowerCase() !== 'href' || !value || !/^[^"'/?#]+\.html$/i.test(value)) continue;
+      const linkedFile = value;
+      const exists = await stat(join(root, linkedFile)).then((entry) => entry.isFile(), () => false);
+      if (!exists) problem(file, `リンク先 ${linkedFile} が存在しません`);
+    }
   }
 }
 
