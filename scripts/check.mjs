@@ -2,6 +2,8 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const localHtmlHref = /\shref\s*=\s*"([^"/?#]+\.html)"/gi;
+
 // Return diagnostics so other checks can reuse the same validation without
 // inheriting this script's console output or exit status.
 export async function checkHtml(directory = resolve(dirname(fileURLToPath(import.meta.url)), '..')) {
@@ -23,13 +25,13 @@ export async function checkHtml(directory = resolve(dirname(fileURLToPath(import
     if (!title || !title[1].trim()) {
       problems.push(`${file}: title がありません、または空です`);
     }
-    for (const match of html.matchAll(/\shref\s*=\s*"([^"/?#]+\.html)"/gi)) {
-      const target = match[1];
+    for (const match of html.matchAll(localHtmlHref)) {
+      const linkedFile = match[1];
       try {
-        if (!(await stat(resolve(directory, target))).isFile()) throw new Error('not a file');
+        if (!(await stat(resolve(directory, linkedFile))).isFile()) throw new Error('not a file');
       } catch (error) {
         if (error.code && error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error;
-        problems.push(`${file}: リンク先 ${target} がありません`);
+        problems.push(`${file}: リンク先 ${linkedFile} がありません`);
       }
     }
   }
