@@ -2,6 +2,7 @@
 Just For Testing
 
 HTML の簡易チェックはリポジトリ直下で `npm run check` を実行します。
+問題がある場合は、例えば `page.html: title がないか空です` と表示します。
 完全チェックはリポジトリ直下で `npm run check:full` を実行します。
 HTML を 8 回確認し、確認の間に 90 秒ずつ待つため時間がかかります。
 
