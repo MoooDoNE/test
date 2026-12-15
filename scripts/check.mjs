@@ -8,6 +8,8 @@ const files = (await readdir(root, { withFileTypes: true }))
   .map((entry) => entry.name)
   .sort();
 let errors = 0;
+const langAttribute = /\slang\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/i;
+const htmlTags = /<[a-z][a-z\d:-]*(?:\s+(?:"[^"]*"|'[^']*'|[^'">])*)?\s*\/?>/gi;
 
 function report(file, reason) {
   console.error(`${file}: ${reason}`);
@@ -19,20 +21,20 @@ for (const file of files) {
   const markup = html.replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
   const htmlTag = markup.match(/<html\b[^>]*>/i)?.[0];
-  if (!htmlTag || !/\slang\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/i.test(htmlTag)) {
+  if (!htmlTag || !langAttribute.test(htmlTag)) {
     report(file, 'html 要素に lang 属性がありません');
   }
   const title = markup.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i);
   if (!title || !title[1].trim()) {
     report(file, 'title がないか空です');
   }
-  for (const tag of markup.matchAll(/<[a-z][a-z\d:-]*(?:\s+(?:"[^"]*"|'[^']*'|[^'">])*)?\s*\/?>/gi)) {
+  for (const tag of markup.matchAll(htmlTags)) {
     const attributes = tag[0].replace(/^<[a-z][a-z\d:-]*/i, '');
     for (const attribute of attributes.matchAll(/([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) {
       if (attribute[1].toLowerCase() !== 'href') continue;
       const target = attribute[2] ?? attribute[3] ?? attribute[4] ?? '';
-      if (!/\.html$/i.test(target) || /^(?:[a-z][a-z\d+.-]*:|\/\/|\/)/i.test(target)) continue;
-      const path = resolve(root, target);
+      if (!/\.html$/i.test(target) || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(target)) continue;
+      const path = resolve(root, target.replace(/^\//, ''));
       if (!path.startsWith(`${root}/`)) continue;
       const exists = await stat(path).then((entry) => entry.isFile(), () => false);
       if (!exists) report(file, `リンク先が存在しません: ${target}`);
