@@ -4,7 +4,7 @@
 const step = 1;
 
 function increment(n) {
-  return n + step;
+  return Math.min(99, n + step);
 }
 
 // 下限 0: 0 より下にはならない（decrement(0) は 0）
