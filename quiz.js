@@ -3,7 +3,7 @@
 function score(answers, questions) {
   var count = 0;
   for (var i = 0; i < questions.length; i++) {
-    if (answers[i] === questions[i].answer) {
+    if (answers[i] != null && answers[i] === questions[i].answer) {
       count += 1;
     }
   }
