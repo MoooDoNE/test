@@ -20,14 +20,10 @@ function formatTime(date, use24h) {
   return `${period} ${hours12}:${minutes}:${seconds}`;
 }
 
-// 利用者の地域の形式（例: 日本なら 2026/11/22(日)）
+// 環境の地域設定によらず日本語の曜日を表示する
 function formatDate(date) {
-  return date.toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-    weekday: "short",
-  });
+  const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+  return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}(${weekdays[date.getDay()]})`;
 }
 
 // 画面の処理（ブラウザーでだけ動く）
