@@ -15,15 +15,17 @@
     // 画面の更新（数の処理は counter.js の純粋な関数に任せる）
     let count = 0;
     const countEl = document.getElementById("count");
+    const incEl = document.getElementById("inc");
     const decEl = document.getElementById("dec");
 
     function render() {
       countEl.textContent = String(count);
+      incEl.disabled = count >= 99;
       // 数が 0 のときは「-1」を押せないようにする
       decEl.disabled = count <= 0;
     }
 
-    document.getElementById("inc").addEventListener("click", function () {
+    incEl.addEventListener("click", function () {
       count = increment(count);
       render();
     });
