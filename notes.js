@@ -35,6 +35,7 @@ function deleteNote(target) {
 
 function formatDate(value) {
   const date = new Date(value);
+  if (value === "" || Number.isNaN(date.getTime())) return "日時不明";
   const pad = (number) => String(number).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
